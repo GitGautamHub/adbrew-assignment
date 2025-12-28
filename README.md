@@ -1,3 +1,63 @@
+# Adbrew Assignment - Todo App
+
+This is a containerized Full Stack Todo Application built using **Django (Backend)**, **React (Frontend)**, and **MongoDB (Database)**. The application allows users to view, add, and persist tasks efficiently.
+
+![Image](image.png)
+
+##  Tech Stack
+
+- **Frontend:** React.js (Hooks: `useState`, `useEffect`)
+- **Backend:** Django REST Framework (DRF)
+- **Database:** MongoDB
+- **DevOps:** Docker & Docker Compose
+- **Environment:** Node.js, Python 3.8
+
+---
+
+##  My Approach & Implementation
+
+My primary goal was to establish a robust, containerized architecture where the Frontend, Backend, and Database communicate seamlessly. Here is a breakdown of the implementation:
+
+### 1. Docker & Infrastructure
+- **Container Orchestration:** Used `docker-compose` to spin up services for the API, Web App, and Database.
+- **Volume Mapping Fix:** Addressed a critical issue on Windows environments where the local file system was overwriting the container's `node_modules`. Implemented an anonymous volume (`/src/app/node_modules`) to ensure dependencies remain intact inside the container.
+- **Hot Reloading:** Configured `CHOKIDAR_USEPOLLING=true` to ensure React reflects code changes instantly on Windows machines.
+
+### 2. Backend (Django + MongoDB)
+- **Database Connection:** Integrated Django with MongoDB using `pymongo`.
+- **API Logic:**
+  - Implemented a **POST** endpoint to accept tasks and save them to the `todos` collection.
+  - Implemented a **GET** endpoint to retrieve the list of tasks.
+- **Data Handling:** Solved the Django `request.data` immutability issue by creating a mutable copy of the incoming data before inserting it into MongoDB.
+- **CORS Configuration:** Integrated `django-cors-headers` to allow the React Frontend (Port 3000) to communicate with the Django Backend (Port 8000).
+
+### 3. Frontend (React)
+- **State Management:** Utilized React Hooks (`useState`) to manage the input form and the list of todos.
+- **API Integration:** Used the `fetch` API to communicate with the backend.
+  - **GET:** Fetches data on initial load via `useEffect`.
+  - **POST:** Sends JSON data to the backend upon form submission.
+- **Validation:** Added input trimming to prevent empty tasks from being submitted.
+
+---
+
+##  Key Challenges & Solutions
+
+During the development, I encountered and resolved the following technical challenges:
+
+| Challenge | Solution |
+| :--- | :--- |
+| **Frontend Crash on Startup** | The local directory mount was hiding the container's `node_modules`. Added a dedicated volume for `/src/app/node_modules` in `docker-compose.yml`. |
+| **CORS Error (Network)** | The browser blocked requests from Port 3000 to 8000. Configured `CORS_ALLOW_ALL_ORIGINS = True` in Django settings. |
+| **500 Internal Server Error (POST)** | MongoDB insertion failed because Django's `request.data` is immutable. Modified the view to copy data (`data.copy()`) before insertion. |
+| **RuntimeError (Slash Append)** | Django requires URLs to end with a slash. Updated React API calls to use `/todos/` instead of `/todos`. |
+
+---
+---
+---
+
+
+
+
 # NOTE: DO NOT FORK THIS REPOSITORY. CLONE AND SETUP A STANDALONE REPOSITORY.
 
 # Adbrew Test!
